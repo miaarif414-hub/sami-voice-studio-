@@ -1,0 +1,41 @@
+
+name: Build Sami Voice Studio APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rejoin source ZIP
+        run: |
+          cat sami-source.part00 sami-source.part01 > source.zip
+          mkdir source
+          unzip -q source.zip -d source
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          cd source
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sami-voice-studio-apk
+          path: source/app/build/outputs/apk/debug/app-debug.apk
